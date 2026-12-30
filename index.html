@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday My Love ✨</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0d0d;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #fff;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Opening Screen (Modern Dark Gradient) */
+    #intro {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #2b102f 0%, #09090d 100%);
+      z-index: 100;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #intro.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .pulse-heart {
+      font-size: 3.5rem;
+      animation: beat 1.2s infinite;
+      margin-bottom: 18px;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    #intro h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    #intro p {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 32px;
+      max-width: 300px;
+    }
+    .start-btn {
+      background: linear-gradient(45deg, #ff3366, #ff6b6b);
+      color: #fff;
+      border: none;
+      padding: 15px 36px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255, 51, 102, 0.45);
+      transition: transform 0.2s ease;
+    }
+    .start-btn:active { transform: scale(0.95); }
+
+    /* Full-Screen Story Container */
+    #story {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1f1224 0%, #070709 100%);
+      display: none;
+      overflow: hidden;
+    }
+
+    /* Ambient blurred background matching current photo */
+    .ambient-bg {
+      position: absolute;
+      inset: -40px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(35px) brightness(0.32);
+      transition: background-image 0.8s ease;
+      z-index: 1;
+    }
+
+    /* Top Progress Bar (Instagram Story Style) */
+    .progress-container {
+      position: absolute;
+      top: 14px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 30;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      border-radius: 10px;
+    }
+
+    /* Top Header (Badge + Music Button) */
+    .top-bar {
+      position: absolute;
+      top: 28px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+    }
+    .badge {
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .icon-btn {
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 3D CoverFlow Stage */
+    .coverflow-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      z-index: 5;
+      padding-bottom: 90px;
+    }
+
+    .slides-wrapper {
+      position: relative;
+      width: 74vw;
+      max-width: 340px;
+      height: 58vh;
+      max-height: 500px;
+      transform-style: preserve-3d;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #111;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.65s ease,
+                  filter 0.65s ease,
+                  box-shadow 0.65s ease;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(0) translateZ(-350px) scale(0.6);
+      z-index: 1;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Center Active Card */
+    .slide.active {
+      opacity: 1;
+      z-index: 10;
+      filter: brightness(1);
+      transform: translateX(0) translateZ(0) rotateY(0deg) scale(1);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 25px rgba(255, 107, 139, 0.25);
+    }
+
+    /* Immediate Left Card */
+    .slide.prev {
+      opacity: 0.75;
+      z-index: 6;
+      filter: brightness(0.6) blur(1px);
+      transform: translateX(-62%) translateZ(-140px) rotateY(32deg) scale(0.84);
+    }
+
+    /* Immediate Right Card */
+    .slide.next {
+      opacity: 0.75;
+      z-index: 6;
+      filter: brightness(0.6) blur(1px);
+      transform: translateX(62%) translateZ(-140px) rotateY(-32deg) scale(0.84);
+    }
+
+    /* Far Left Card */
+    .slide.prev-2 {
+      opacity: 0.35;
+      z-index: 3;
+      filter: brightness(0.4) blur(2px);
+      transform: translateX(-108%) translateZ(-260px) rotateY(42deg) scale(0.68);
+    }
+
+    /* Far Right Card */
+    .slide.next-2 {
+      opacity: 0.35;
+      z-index: 3;
+      filter: brightness(0.4) blur(2px);
+      transform: translateX(108%) translateZ(-260px) rotateY(-42deg) scale(0.68);
+    }
+
+    /* Bottom Dark Gradient Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.4) 0%,
+        rgba(0,0,0,0) 22%,
+        rgba(0,0,0,0) 60%,
+        rgba(0,0,0,0.88) 100%
+      );
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    /* Caption Text */
+    .caption-box {
+      position: absolute;
+      bottom: 42px;
+      left: 20px;
+      right: 20px;
+      z-index: 20;
+      text-align: center;
+      pointer-events: none;
+    }
+    .caption-tag {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #ff6b8b;
+      font-weight: 700;
+      margin-bottom: 8px;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.5s ease;
+    }
+    .caption-text {
+      font-size: 1.25rem;
+      line-height: 1.45;
+      font-weight: 600;
+      text-shadow: 0 2px 15px rgba(0,0,0,0.75);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease 0.15s;
+    }
+    .caption-box.show .caption-tag,
+    .caption-box.show .caption-text {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Indicator Dots */
+    .dots-container {
+      position: absolute;
+      bottom: 16px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      z-index: 22;
+      pointer-events: none;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      transition: all 0.3s ease;
+    }
+    .dot.active {
+      width: 20px;
+      border-radius: 10px;
+      background: #ff6b8b;
+    }
+
+    /* Tap Areas */
+    .tap-left, .tap-right {
+      position: absolute;
+      top: 70px;
+      bottom: 0;
+      width: 40%;
+      z-index: 25;
+      cursor: pointer;
+    }
+    .tap-left { left: 0; }
+    .tap-right { right: 0; }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Song (song.mp3 naam se rakhein) -->
+  <audio id="bgMusic" src="song.mp3" loop></audio>
+
+  <!-- Opening Screen -->
+  <div id="intro">
+    <div class="pulse-heart">✨❤️</div>
+    <h1>Happiest Birthday, Priti! 🎉</h1>
+    <p>Meri sabse pasandeeda insaan ke liye kuch banaya hai... volume thoda badha lena 🎶</p>
+    <button class="start-btn" onclick="startStory()">Open karo</button>
+  </div>
+
+  <!-- Full-Screen Story -->
+  <div id="story">
+    <div class="ambient-bg" id="ambientBg"></div>
+    <canvas id="confetti"></canvas>
+
+    <div class="progress-container" id="progressContainer"></div>
+
+    <div class="top-bar">
+      <div class="badge">Happy Birthday 🎉</div>
+      <button class="icon-btn" id="musicBtn" onclick="toggleMusic()">🔊</button>
+    </div>
+
+    <!-- CoverFlow 3D Slider -->
+    <div class="coverflow-stage">
+      <div class="slides-wrapper" id="slidesWrapper"></div>
+    </div>
+
+    <div class="overlay"></div>
+
+    <div class="caption-box" id="captionBox">
+      <div class="caption-tag" id="captionTag"></div>
+      <div class="caption-text" id="captionText"></div>
+    </div>
+
+    <div class="dots-container" id="dotsContainer"></div>
+
+    <div class="tap-left" onclick="prevSlide()"></div>
+    <div class="tap-right" onclick="nextSlide()"></div>
+  </div>
+
+  <script>
+    // Yahan jitni chahe utni photos (.jpeg) aur lines jod sakte ho
+    const slides = [
+      {
+        img: "photo1.jpeg",
+        tag: "Chapter 01",
+        text: "Happy Birthday, Jaan! ❤️ Tumhari muskaan meri poori duniya hai."
+      },
+      {
+        img: "photo2.jpeg",
+        tag: "My Favorite Person",
+        text: "Tumhare saath bitaya har pal ek khoobsurat yaad ban jaata hai. ✨"
+      },
+      {
+        img: "photo3.jpeg",
+        tag: "Always & Forever",
+        text: "Ishwar tumhe har khushi, acchi sehat aur lambi umar de. Love you endlessly! 🥂"
+      },
+      {
+        img: "photo4.jpeg",
+        tag: "Best Memories",
+        text: "Har mushkil aur khushi mein tumhara saath meri sabse badi taqat hai. ❤️"
+      },
+      {
+        img: "photo5.jpeg",
+        tag: "My Smile",
+        text: "Tumhari hansi dekh kar mera poora din ban jaata hai. ✨"
+      },
+      {
+        img: "photo6.jpeg",
+        tag: "Happy Birthday",
+        text: "Aaj ka din bhi tumhari tarah hi sabse khaas ho. I love you! 🎂"
+      }
+    ];
+
+    const SLIDE_DURATION = 4500;
+    let current = 0;
+    let timer = null;
+    const music = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    const ambientBg = document.getElementById("ambientBg");
+
+    const progressContainer = document.getElementById("progressContainer");
+    const slidesWrapper = document.getElementById("slidesWrapper");
+    const dotsContainer = document.getElementById("dotsContainer");
+
+    slides.forEach((s, i) => {
+      const bar = document.createElement("div");
+      bar.className = "progress-bar";
+      bar.innerHTML = `<div class="progress-fill" id="fill-${i}"></div>`;
+      progressContainer.appendChild(bar);
+
+      const slide = document.createElement("div");
+      slide.className = "slide";
+      slide.id = `slide-${i}`;
+      slide.innerHTML = `<img src="${s.img}" alt="Birthday Memory ${i+1}">`;
+      slidesWrapper.appendChild(slide);
+
+      const dot = document.createElement("div");
+      dot.className = "dot";
+      dot.id = `dot-${i}`;
+      dotsContainer.appendChild(dot);
+    });
+
+    function startStory() {
+      document.getElementById("intro").classList.add("hide");
+      document.getElementById("story").style.display = "block";
+      music.play().catch(() => { musicBtn.textContent = "🔇"; });
+      launchConfetti();
+      showSlide(0);
+    }
+
+    function showSlide(index) {
+      clearTimeout(timer);
+      const total = slides.length;
+      current = (index + total) % total;
+
+      // Update ambient background
+      ambientBg.style.backgroundImage = `url('${slides[current].img}')`;
+
+      slides.forEach((_, i) => {
+        const fill = document.getElementById(`fill-${i}`);
+        fill.style.transition = "none";
+        if (i < current) fill.style.width = "100%";
+        else fill.style.width = "0%";
+
+        const slideEl = document.getElementById(`slide-${i}`);
+        slideEl.className = "slide";
+
+        const dotEl = document.getElementById(`dot-${i}`);
+        dotEl.classList.toggle("active", i === current);
+
+        // Calculate circular distance for 3D CoverFlow positioning
+        let diff = (i - current + total) % total;
+        if (diff > total / 2) diff -= total;
+
+        if (diff === 0) slideEl.classList.add("active");
+        else if (diff === -1) slideEl.classList.add("prev");
+        else if (diff === 1) slideEl.classList.add("next");
+        else if (diff === -2) slideEl.classList.add("prev-2");
+        else if (diff === 2) slideEl.classList.add("next-2");
+      });
+
+      const activeFill = document.getElementById(`fill-${current}`);
+      setTimeout(() => {
+        activeFill.style.transition = `width ${SLIDE_DURATION}ms linear`;
+        activeFill.style.width = "100%";
+      }, 30);
+
+      const capBox = document.getElementById("captionBox");
+      capBox.classList.remove("show");
+      setTimeout(() => {
+        document.getElementById("captionTag").textContent = slides[current].tag;
+        document.getElementById("captionText").textContent = slides[current].text;
+        capBox.classList.add("show");
+      }, 150);
+
+      timer = setTimeout(() => {
+        showSlide(current + 1);
+      }, SLIDE_DURATION);
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    // Touch Swipe Support for Mobile
+    let touchStartX = 0;
+    const storyEl = document.getElementById("story");
+    storyEl.addEventListener("touchstart", e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    storyEl.addEventListener("touchend", e => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diffX) > 45) {
+        if (diffX < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    function toggleMusic() {
+      if (music.paused) {
+        music.play();
+        musicBtn.textContent = "🔊";
+      } else {
+        music.pause();
+        musicBtn.textContent = "🔇";
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#ff3366", "#ffd166", "#ffffff", "#ff99ac", "#72efdd"];
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 4 + 2,
+        d: Math.random() * 2.5 + 1.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          p.y += p.d;
+          if (p.y > canvas.height) {
+            p.y = -10;
+            p.x = Math.random() * canvas.width;
+          }
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
